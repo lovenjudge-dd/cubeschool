@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cube school</title>
+<meta name="claude:search" content="A Rubik's Cube tutorial website that teaches the beginner's layer-by-layer method in seven steps. Visitors turn an interactive 3D cube, learn move notation, watch each algorithm play out on its own small cube, time practice solves with a scramble generator, browse upcoming Philippine cubing competitions and see recommended speedcubes. Bright flat blocks in the cube's own blue, yellow, red and orange, like a speedcubing guide or puzzle course.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0a0d14);--ink:light-dark(#111318,#eef0f4);--mute:light-dark(#555b6a,#a2a9b9);--card:light-dark(#f2f3f6,#151a24);--line:light-dark(#dfe2e8,#262d3b);--blue:light-dark(#0046ad,#0c2c6b);--yel:#ffd500;--red:#b71234;--org:#ff5800;--gray:light-dark(#c9cdd5,#3b4252);--plastic:#111}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Rubik,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.05;margin:0 0 .4em;font-weight:800}
+h2{font-size:clamp(32px,5vw,48px)}h3{font-size:22px;font-weight:700}
+.wrap{max-width:1240px;margin:0 auto;padding:0 clamp(16px,4vw,40px)}
+button{font:inherit;cursor:pointer;border:0;border-radius:10px;min-height:44px;padding:0 16px;font-weight:500}
+button:focus-visible,a:focus-visible{outline:3px solid var(--org);outline-offset:2px}
+code,.mv{font-family:Rubik,system-ui,sans-serif;font-weight:700}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+.scene{perspective:900px;display:grid;place-items:center}
+.cube{position:relative;width:var(--s);height:var(--s);transform-style:preserve-3d;transition:transform .25s}
+.face{position:absolute;inset:0;display:grid;grid-template-columns:repeat(3,1fr);gap:4%;padding:4%;background:var(--plastic);border-radius:7%;backface-visibility:hidden}
+.face i{border-radius:14%;background:var(--gray);transition:background-color .18s}
+.face[data-f=F]{transform:translateZ(calc(var(--s)/2))}.face[data-f=B]{transform:rotateY(180deg) translateZ(calc(var(--s)/2))}
+.face[data-f=R]{transform:rotateY(90deg) translateZ(calc(var(--s)/2))}.face[data-f=L]{transform:rotateY(-90deg) translateZ(calc(var(--s)/2))}
+.face[data-f=U]{transform:rotateX(90deg) translateZ(calc(var(--s)/2))}.face[data-f=D]{transform:rotateX(-90deg) translateZ(calc(var(--s)/2))}
+.mv{display:inline-grid;place-items:center;min-width:2.3em;height:2em;padding:0 .45em;border-radius:8px;background:var(--card);border:1px solid var(--line);margin:2px;transition:background .15s,color .15s}
+.mv.on{background:var(--org);color:#fff;border-color:var(--org)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<style>
+nav{position:sticky;top:0;z-index:10;background:var(--blue);color:#fff;border-bottom:1px solid #ffffff22}
+nav .wrap{display:flex;align-items:center;gap:20px;height:60px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px;color:#fff;text-decoration:none;flex:none}
+.logo b{display:grid;grid-template-columns:repeat(3,7px);gap:2px}.logo b i{width:7px;height:7px;border-radius:2px}
+nav .links{display:flex;gap:4px;overflow-x:auto;margin-left:auto}
+nav .links a{color:#fff;text-decoration:none;padding:8px 12px;border-radius:8px;white-space:nowrap;font-weight:500}
+nav .links a:hover{background:#ffffff1f}
+</style>
+<nav><div class="wrap">
+  <a class="logo" href="#cube"><b><i style="background:#ffd500"></i><i style="background:#fff"></i><i style="background:#ff5800"></i><i style="background:#009b48"></i><i style="background:#b71234"></i><i style="background:#ffd500"></i><i style="background:#fff"></i><i style="background:#0046ad"></i><i style="background:#ff5800"></i></b>Cube school</a>
+  <div class="links"><a href="#notation">Notation</a><a href="#solve">Solve it</a><a href="#practice">Practice</a><a href="#events">Events</a><a href="#gear">Gear</a><a href="#tips">Tips</a></div>
+</div></nav>
+
+<style>
+.hero{background:var(--blue);color:#fff;padding:clamp(32px,6vw,72px) 0 clamp(40px,6vw,80px)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(24px,5vw,64px);align-items:center}
+.hero h1{font-size:clamp(40px,6.4vw,72px);max-width:11ch}
+.hero p{font-size:18px;max-width:46ch;color:#dfe7ff}
+.cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.cta a{display:inline-flex;align-items:center;min-height:48px;padding:0 20px;border-radius:12px;font-weight:700;text-decoration:none}
+.cta .pri{background:var(--yel);color:#111}.cta .sec{color:#fff;border:2px solid #ffffff55}
+.facts{display:flex;flex-wrap:wrap;gap:28px;margin-top:34px}
+.facts div{font-size:14px;color:#c9d6ff}.facts strong{display:block;font-size:30px;color:#fff;font-weight:800}
+.sim{background:#ffffff12;border:1px solid #ffffff22;border-radius:24px;padding:clamp(14px,3vw,28px)}
+#main{--s:clamp(150px,24vw,250px)}
+.stage{height:calc(var(--s) * 1.9);cursor:grab;touch-action:none;user-select:none}
+.stage:active{cursor:grabbing}
+.status{display:flex;justify-content:space-between;gap:10px;font-size:14px;color:#c9d6ff;margin:4px 2px 12px;flex-wrap:wrap}
+.status b{color:#fff}.status .ok{color:var(--yel)}
+.pad{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.pad button{background:#ffffff1c;color:#fff;padding:0;font-weight:700}
+.pad button:hover{background:#ffffff33}
+.tools{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.tools button{flex:1;background:#fff;color:#0b1d4a;font-weight:700}
+.tools .y{background:var(--yel);color:#111}
+.hint{font-size:13px;color:#b9c7ef;margin:12px 2px 0}
+@media(max-width:820px){.hero .wrap{grid-template-columns:minmax(0,1fr)}#main{--s:clamp(140px,42vw,220px)}}
+</style>
+<header class="hero" id="cube"><div class="wrap">
+  <div>
+    <h1>Solve the Rubik's Cube in seven steps</h1>
+    <p>No maths, no memorising hundreds of moves. The beginner's method builds the cube one layer at a time, using five short algorithms you can learn in an afternoon.</p>
+    <div class="cta"><a class="pri" href="#solve">Start the lessons</a><a class="sec" href="#notation">Learn the notation</a></div>
+    <div class="facts"><div><strong>7</strong>steps</div><div><strong>5</strong>algorithms</div><div><strong>~2 min</strong>first solves</div></div>
+  </div>
+  <div class="sim">
+    <div class="scene stage" id="stage"><div class="cube" id="main"></div></div>
+    <div class="status"><span id="moves">Moves: <b>0</b></span><span id="state" class="ok">Solved</span></div>
+    <div class="pad" id="pad"></div>
+    <div class="tools"><button class="y" id="scr">Scramble</button><button id="undo">Undo</button><button id="reset">Reset</button></div>
+    <p class="hint">Drag the cube to look around. Keyboard: U D L R F B to turn, hold Shift for the reverse turn.</p>
+  </div>
+</div></header>
+
+<style>
+.sec-pad{padding:clamp(48px,8vw,96px) 0}
+.lede{font-size:18px;color:var(--mute);max-width:62ch;margin:0 0 32px}
+.ngrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px}
+.ncard{background:var(--card);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:6px}
+.ncard .scene{height:150px;--s:76px}
+.ncard h3{display:flex;align-items:baseline;gap:10px;margin:0}
+.ncard h3 span{font-size:34px;color:var(--org)}
+.ncard p{margin:0;font-size:15px;color:var(--mute)}
+.ncard .row{display:flex;gap:6px;margin-top:8px}
+.ncard button{flex:1;background:var(--bg);color:var(--ink);border:1px solid var(--line);font-weight:700}
+.ncard button:hover{border-color:var(--org)}
+.mods{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-top:20px}
+.mods div{border:2px solid var(--line);border-radius:18px;padding:18px 20px}
+.mods strong{font-size:26px;font-weight:800;color:var(--red);margin-right:8px}
+:root[data-theme=dark] .mods strong{color:#ff6b86}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .mods strong{color:#ff6b86}}
+</style>
+<section class="sec-pad" id="notation"><div class="wrap">
+  <h2>Every move is a letter</h2>
+  <p class="lede">Algorithms are written in a shorthand. Each letter names a face, and a plain letter means turn that face a quarter turn clockwise, as if you were looking straight at it. Tap a card to see its turn.</p>
+  <div class="ngrid" id="ngrid"></div>
+  <div class="mods">
+    <div><strong>R'</strong>An apostrophe (say "R prime") means counter-clockwise: the same face, the other way.</div>
+    <div><strong>U2</strong>A 2 means a half turn. Direction doesn't matter, it ends up the same.</div>
+    <div><strong>Hold</strong>Keep the cube in the same grip through a whole algorithm. Only the faces move, never your view.</div>
+  </div>
+</div></section>
+
+<style>
+.solve{background:var(--card)}
+.colours{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:-12px 0 36px;font-size:15px;color:var(--mute)}
+.colours span{display:inline-flex;align-items:center;gap:6px;background:var(--bg);border-radius:999px;padding:6px 12px 6px 8px;color:var(--ink)}
+.colours i{width:16px;height:16px;border-radius:4px;border:1px solid #0003}
+.step{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:clamp(20px,4vw,48px);background:var(--bg);border-radius:24px;padding:clamp(18px,3vw,32px);margin-bottom:18px;align-items:start}
+.step .scene{height:230px;--s:110px;background:var(--card);border-radius:18px}
+.step .lab{display:inline-block;font-size:14px;font-weight:700;background:var(--yel);color:#111;border-radius:999px;padding:3px 12px;margin-bottom:10px}
+.step h3{font-size:clamp(24px,3vw,30px);font-weight:800}
+.step p{margin:0 0 12px;max-width:65ch}
+.alg{display:flex;flex-wrap:wrap;align-items:center;gap:10px;border-top:1px solid var(--line);padding-top:12px;margin-top:12px}
+.alg .nm{font-size:14px;color:var(--mute);width:100%}
+.alg .seq{display:flex;flex-wrap:wrap;flex:1 1 220px}
+.alg button{background:var(--blue);color:#fff;font-weight:700}
+.alg button:disabled{opacity:.5;cursor:default}
+.step ul{margin:0 0 6px;padding-left:20px}.step li{margin:3px 0}
+@media(max-width:700px){.step{grid-template-columns:minmax(0,1fr)}.step .scene{height:200px;--s:96px}}
+</style>
+<section class="sec-pad solve" id="solve"><div class="wrap">
+  <h2>The layer-by-layer method</h2>
+  <p class="lede">We build the white face first, then the middle layer, then finish on yellow. Hold the cube with yellow on top and white underneath from step 2 onward. Press Play on any algorithm to watch it fix its case on the little cube; grey stickers are ones you can ignore at that stage.</p>
+  <div class="colours"><span><i style="background:#fff"></i>White bottom</span><span><i style="background:#ffd500"></i>Yellow top</span><span><i style="background:#009b48"></i>Green front</span><span><i style="background:#ff5800"></i>Orange right</span><span><i style="background:#b71234"></i>Red left</span><span><i style="background:#0046ad"></i>Blue back</span></div>
+  <div id="steps"></div>
+</div></section>
+
+<style>
+.practice{background:var(--yel);color:#111}
+.practice .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,5vw,64px);align-items:center}
+.practice .lede{color:#3a3410}
+.scram{background:#fff;border-radius:16px;padding:16px 18px;font-weight:700;font-size:18px;word-spacing:4px;line-height:1.7}
+.prow{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.prow button{background:#111;color:#fff}.prow .lt{background:#fff;color:#111}
+.timer{background:#111;color:#fff;border-radius:24px;padding:clamp(20px,4vw,36px);text-align:center}
+.clock{font-size:clamp(56px,10vw,96px);font-weight:800;font-variant-numeric:tabular-nums;line-height:1;margin:8px 0 16px}
+.clock.run{color:var(--yel)}
+#go{background:var(--yel);color:#111;font-size:18px;font-weight:800;width:100%;min-height:56px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:16px}
+.stats div{background:#ffffff14;border-radius:12px;padding:10px;font-size:13px;color:#bbb}.stats b{display:block;font-size:20px;color:#fff}
+.hist{font-size:14px;color:#aaa;margin-top:12px;min-height:1.5em}
+.timer .clr{background:none;color:#aaa;min-height:36px;font-size:14px;text-decoration:underline}
+@media(max-width:820px){.practice .wrap{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="sec-pad practice" id="practice"><div class="wrap">
+  <div>
+    <h2>Practice until it's automatic</h2>
+    <p class="lede">Scramble a real cube with the sequence below (or load it onto the cube at the top), then time your solve. Press the button or the space bar to start and stop.</p>
+    <div class="scram" id="scram"></div>
+    <div class="prow"><button id="newScr">New scramble</button><button class="lt" id="loadScr">Load onto the cube</button></div>
+  </div>
+  <div class="timer">
+    <div style="font-size:14px;color:#bbb">Solve timer</div>
+    <div class="clock" id="clock">0.00</div>
+    <button id="go">Start</button>
+    <div class="stats"><div>Solves<b id="sN">0</b></div><div>Best<b id="sB">–</b></div><div>Avg of 5<b id="sA">–</b></div></div>
+    <div class="hist" id="hist"></div>
+    <button class="clr" id="clr">Clear times</button>
+  </div>
+</div></section>
+
+<style>
+.events{background:var(--red);color:#fff}
+.events .lede{color:#ffd9e0}
+.chips{display:flex;gap:8px;overflow-x:auto;margin:-8px 0 24px;padding-bottom:4px}
+.chips button{background:#ffffff22;color:#fff;white-space:nowrap;flex:none}
+.chips button[aria-pressed=true]{background:#fff;color:var(--red);font-weight:700}
+.elist{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+.ev{display:flex;gap:16px;background:#fff;color:#111;border-radius:18px;padding:16px;text-decoration:none;align-items:center;transition:transform .15s}
+.ev:hover{transform:translateY(-3px)}
+.ev .d{flex:none;width:64px;text-align:center;background:var(--yel);border-radius:12px;padding:8px 0;line-height:1.1}
+.ev .d b{display:block;font-size:26px;font-weight:800}.ev .d span{font-size:13px;font-weight:700}
+.ev h3{font-size:17px;margin:0 0 4px}.ev p{margin:0;font-size:14px;color:#555b6a}
+.ev .soon{display:inline-block;font-size:12px;font-weight:700;color:var(--red);margin-top:4px}
+.enote{margin-top:24px;font-size:15px;color:#ffd9e0;max-width:70ch}.enote a{color:#fff}
+</style>
+<section class="sec-pad events" id="events"><div class="wrap">
+  <h2>Compete near you</h2>
+  <p class="lede">Official WCA competitions across the Philippines. First-timers are welcome at every one, and many have a beginner-friendly 3×3 cutoff. Tap an event to see its schedule and register.</p>
+  <div class="chips" id="regions"></div>
+  <div class="elist" id="elist"></div>
+  <p class="enote">Schedule from the <a href="https://www.worldcubeassociation.org/competitions?region=Philippines">World Cube Association</a>, checked 14 December 2026. Registration fills fast, so check the event page early. Past events drop off this list automatically.</p>
+</div></section>
+
+<style>
+.gear .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px}
+.item{background:var(--card);border-radius:20px;padding:20px;display:flex;flex-direction:column;gap:8px}
+.item .sw{height:110px;border-radius:14px;display:grid;place-items:center;background:var(--bg)}
+.item .sw .scene{--s:56px;height:100%}
+.item .tag{align-self:flex-start;font-size:13px;font-weight:700;background:var(--yel);color:#111;border-radius:999px;padding:2px 10px}
+.item h3{margin:0;font-size:19px}.item p{margin:0;font-size:15px;color:var(--mute);flex:1}
+.item a{display:inline-flex;justify-content:center;align-items:center;min-height:44px;border-radius:10px;background:var(--org);color:#fff;font-weight:700;text-decoration:none}
+.disc{font-size:13px;color:var(--mute);margin-top:16px}
+</style>
+<section class="sec-pad gear" id="gear"><div class="wrap">
+  <h2>Get a better cube</h2>
+  <p class="lede">An old stiff cube makes learning twice as hard. A cheap magnetic speedcube turns smoothly, locks into place and won't pop pieces mid-solve.</p>
+  <div class="grid" id="gearList"></div>
+  <p class="disc">Some links on this page are affiliate links. If you buy through them, Cube school may earn a small commission at no extra cost to you.</p>
+</div></section>
+
+<style>
+.tips .wrap>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.tip{border-top:6px solid var(--c);background:var(--card);border-radius:4px 4px 18px 18px;padding:20px}
+.tip h3{font-size:20px}.tip p{margin:0;color:var(--mute)}
+footer{background:#0a0d14;color:#a2a9b9;padding:36px 0;font-size:14px}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+footer a{color:#fff}
+</style>
+<section class="sec-pad tips" id="tips"><div class="wrap">
+  <h2>When you get stuck</h2>
+  <p class="lede">Almost every beginner hits the same few snags. Here is how to get past them.</p>
+  <div>
+    <div class="tip" style="--c:#b71234"><h3>Centres never move</h3><p>The six centre pieces are fixed relative to each other. The centre colour tells you what colour that whole face will be, so match pieces to centres, not to each other.</p></div>
+    <div class="tip" style="--c:#ff5800"><h3>Lost your grip?</h3><p>If an algorithm went wrong, you probably rotated the whole cube mid-way. Reset your grip (yellow up, solved layers down) and redo the step from the start.</p></div>
+    <div class="tip" style="--c:#009b48"><h3>Edge flipped in the middle?</h3><p>If a middle edge is in its slot but the wrong way round, insert any top edge into that slot. The bad edge pops up to the top, and you can insert it again correctly.</p></div>
+    <div class="tip" style="--c:#0046ad"><h3>Last step looks broken</h3><p>During step 7 the bottom layers scramble on purpose. Trust it: keep repeating R' D' R D on each corner and everything snaps back when the last corner is done.</p></div>
+    <div class="tip" style="--c:#ffd500"><h3>Learn by feel</h3><p>Say the moves out loud as you do them. After twenty or so repetitions your hands remember R U R' U' without your head.</p></div>
+    <div class="tip" style="--c:#888"><h3>Next stop: speed</h3><p>Once you solve without notes, look up the CFOP method. It starts with the same cross and swaps steps 2 and 3 for a faster combined step.</p></div>
+  </div>
+</div></section>
+
+<style>
+.support{background:var(--blue);color:#fff;padding:clamp(40px,6vw,64px) 0}
+.support .wrap{display:flex;flex-wrap:wrap;gap:20px;align-items:center;justify-content:space-between}
+.support h2{font-size:clamp(28px,4vw,40px);margin:0 0 6px}.support p{margin:0;color:#dfe7ff;max-width:52ch}
+.sbtn{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.sbtn a{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:12px;background:var(--yel);color:#111;font-weight:800;text-decoration:none}
+.sbtn span{background:#ffffff1c;border-radius:12px;padding:12px 16px;font-weight:500}
+</style>
+<section class="support" id="support" hidden><div class="wrap">
+  <div><h2>Keep Cube school free</h2><p>No sign-ups, no paywall. If this guide helped you solve your first cube, a small tip helps keep it online and pays for new lessons.</p></div>
+  <div class="sbtn" id="sbtn"></div>
+</div></section>
+
+<footer><div class="wrap"><span>Cube school · a free beginner's guide to the 3×3 Rubik's Cube</span><a href="#cube">Back to the cube</a></div></footer>
+
+<script>
+{
+const COL={U:'#ffd500',D:'#ffffff',F:'#009b48',B:'#0046ad',R:'#ff5800',L:'#b71234'};
+const GRAY='var(--gray)';
+const faceOf=n=>n[1]==1?'U':n[1]==-1?'D':n[2]==1?'F':n[2]==-1?'B':n[0]==1?'R':'L';
+const FN={U:[1,1],D:[1,-1],F:[2,1],B:[2,-1],R:[0,1],L:[0,-1]};
+function solved(){
+  const s=[];
+  for(let x=-1;x<=1;x++)for(let y=-1;y<=1;y++)for(let z=-1;z<=1;z++){
+    const p=[x,y,z],t=p.filter(v=>v).length;
+    for(let a=0;a<3;a++)if(p[a]){const n=[0,0,0];n[a]=p[a];s.push({p:[...p],n,c:COL[faceOf(n)],t})}
+  }
+  return s;
+}
+const rot=(v,a)=>a==0?[v[0],-v[2],v[1]]:a==1?[v[2],v[1],-v[0]]:[-v[1],v[0],v[2]];
+const MOVES={U:[1,1,3],D:[1,-1,1],R:[0,1,3],L:[0,-1,1],F:[2,1,3],B:[2,-1,1]};
+function turn(st,m){
+  const [a,l,q]=MOVES[m[0]];let k=m[1]=="2"?2:m[1]=="'"?4-q:q;
+  for(const s of st)if(s.p[a]==l)for(let i=0;i<k;i++){s.p=rot(s.p,a);s.n=rot(s.n,a)}
+}
+const parse=str=>str.trim().split(/\s+/).filter(Boolean);
+const inv=m=>m[1]=="2"?m:m[1]=="'"?m[0]:m[0]+"'";
+function idx(f,[x,y,z]){
+  const rc={U:[z+1,x+1],D:[1-z,x+1],F:[1-y,x+1],B:[1-y,1-x],R:[1-y,1-z],L:[1-y,z+1]}[f];
+  return rc[0]*3+rc[1];
+}
+function build(el){el.innerHTML='UDFBRL'.split('').map(f=>`<div class="face" data-f="${f}">${'<i></i>'.repeat(9)}</div>`).join('');}
+function paint(el,st){
+  const faces={};el.querySelectorAll('.face').forEach(f=>faces[f.dataset.f]=f.children);
+  for(const s of st){const f=faceOf(s.n);faces[f][idx(f,s.p)].style.background=s.c}
+}
+const isSolved=st=>{const m={};for(const s of st){const f=faceOf(s.n);(m[f]=m[f]||new Set).add(s.c)}return Object.values(m).every(v=>v.size==1)};
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+
+/* main simulator */
+const main=document.getElementById('main');build(main);
+let st=solved(),hist=[],rx=-28,ry=-35;
+const view=()=>main.style.transform=`rotateX(${rx}deg) rotateY(${ry}deg)`;view();
+function upd(){paint(main,st);document.getElementById('moves').innerHTML=`Moves: <b>${hist.length}</b>`;const ok=isSolved(st);const e=document.getElementById('state');e.textContent=ok?(hist.length?'Solved! Nice work':'Solved'):'Scrambled';e.className=ok?'ok':''}
+function doMove(m){turn(st,m);hist.push(m);upd()}
+upd();
+const pad=document.getElementById('pad');
+pad.innerHTML=['U','D','L','R','F','B'].flatMap(f=>[f,f+"'"]).sort((a,b)=>(a.length-b.length)).map(m=>`<button data-m="${m}" aria-label="Turn ${m}">${m}</button>`).join('');
+pad.onclick=e=>{const b=e.target.closest('button');if(b)doMove(b.dataset.m)};
+function scramble(n=20){const out=[];let last='';while(out.length<n){const f='UDLRFB'[Math.random()*6|0];if(f==last)continue;last=f;out.push(f+['',"'",'2'][Math.random()*3|0])}return out}
+document.getElementById('scr').onclick=()=>{st=solved();hist=[];scramble().forEach(m=>turn(st,m));upd();document.getElementById('state').textContent='Scrambled'};
+document.getElementById('reset').onclick=()=>{st=solved();hist=[];upd()};
+document.getElementById('undo').onclick=()=>{if(!hist.length)return;turn(st,inv(hist.pop()));upd()};
+const stage=document.getElementById('stage');let drag=null;
+stage.addEventListener('pointerdown',e=>{drag=[e.clientX,e.clientY,rx,ry];stage.setPointerCapture(e.pointerId);main.style.transition='none'});
+stage.addEventListener('pointermove',e=>{if(!drag)return;ry=drag[3]+(e.clientX-drag[0])*.5;rx=Math.max(-85,Math.min(85,drag[2]-(e.clientY-drag[1])*.5));view()});
+const end=()=>{drag=null;main.style.transition=''};stage.addEventListener('pointerup',end);stage.addEventListener('pointercancel',end);
+document.addEventListener('keydown',e=>{
+  if(e.target.closest('input,textarea')||e.metaKey||e.ctrlKey||e.altKey)return;
+  const k=e.key.toUpperCase();
+  if('UDLRFB'.includes(k)&&k.length==1){doMove(k+(e.shiftKey?"'":''));e.preventDefault()}
+  else if(e.code=='Space'&&!e.target.closest('button')){e.preventDefault();toggle()}
+});
+
+/* mini cubes */
+function mini(el,view,mask){
+  build(el);el.style.transform=view;
+  const base=()=>{const s=solved();if(mask)for(const x of s)if(!mask(x))x.c=GRAY;return s};
+  const o={st:base(),reset(){o.st=base();paint(el,o.st)},show(){paint(el,o.st)}};
+  o.show();return o;
+}
+const V={front:'rotateX(-28deg) rotateY(-35deg)',below:'rotateX(30deg) rotateY(-35deg)',left:'rotateX(-28deg) rotateY(35deg)',back:'rotateX(-28deg) rotateY(145deg)'};
+
+/* notation cards */
+const NOTE=[['R','Right','Right face, top edge turns away from you.',V.front],['L','Left','Left face, top edge turns towards you.',V.left],['U','Up','Top face, front edge moves to the left.',V.front],['D','Down','Bottom face, front edge moves to the right.',V.below],['F','Front','The face pointing at you, clockwise.',V.front],['B','Back','The face away from you, clockwise as seen from behind.',V.back]];
+const ng=document.getElementById('ngrid');
+ng.innerHTML=NOTE.map(([m,n,d])=>`<div class="ncard"><div class="scene"><div class="cube" id="n${m}"></div></div><h3><span>${m}</span>${n}</h3><p>${d}</p><div class="row"><button data-m="${m}">${m}</button><button data-m="${m}'">${m}'</button><button data-m="${m}2">${m}2</button></div></div>`).join('');
+const minis={};NOTE.forEach(([m,,,v])=>minis[m]=mini(document.getElementById('n'+m),v));
+ng.onclick=e=>{const b=e.target.closest('button');if(!b)return;const c=minis[b.dataset.m[0]];turn(c.st,b.dataset.m);c.show()};
+
+/* steps */
+const T=s=>s.t, top=s=>s.p[1]==1;
+const M1=s=>(s.p[1]==-1&&s.t<=2)||s.t==1, M2=s=>s.p[1]==-1||s.t==1, M3=s=>s.p[1]<=0||s.t==1,
+  M4=s=>M3(s)||(top(s)&&s.t==2&&s.n[1]==1), M5=s=>M3(s)||(top(s)&&s.t==2), M6=s=>M5(s)||(top(s)&&s.t==3&&s.n[1]!=1);
+const STEPS=[
+ {h:'Make a white cross',v:V.below,m:M1,p:'Build a plus sign of white edges around the white centre, with each edge\'s side colour matching the centre next to it. This step is solved by intuition, not a formula.',
+  li:['Easiest route, the daisy: with yellow on top, bring the four white edges up around the yellow centre so they form a flower.','Turn the top until one petal\'s side colour matches the centre below it, then turn that face twice (F2). The edge drops down to the white side.','Repeat for all four petals. Flip the cube over: white cross on the bottom, matched to every centre.'],
+  a:[['Drop a matched petal to the bottom','F2']]},
+ {h:'Finish the white layer',v:V.below,m:M2,p:'Now place the four white corners. Hold white on the bottom from here on. Find a corner with white on it in the top layer and turn the top until it sits directly above where it belongs (between its two matching centres), at the front-right.',
+  li:['Repeat the algorithm until the corner drops in with white facing down. It takes 1, 3 or 5 repeats.','If a corner is stuck in the bottom layer in the wrong spot or twisted, do the algorithm once to lift it to the top, then continue.'],
+  a:[['Corner insert, repeat until solved (shown 3 times)','R U R\' U\'',3]]},
+ {h:'Solve the middle layer',v:V.front,m:M3,p:'Look for an edge in the top layer with no yellow on it. Turn the top until its front colour matches the front centre, making an upside-down T. Then check its top colour: does it belong to the right or the left?',
+  li:['Edge goes right: use the right algorithm.','Edge goes left: use the left algorithm.','No yellow-free edges on top but the layer isn\'t done? Insert any top edge into the bad slot to kick the wrong piece out.'],
+  a:[['Edge to the right','U R U\' R\' U\' F\' U F'],['Edge to the left','U\' L\' U L U F U\' F\'']]},
+ {h:'Make a yellow cross',v:V.front,m:M4,p:'Look only at the yellow stickers on the top edges. You\'ll see a dot, an L shape, a line, or a finished cross.',
+  li:['Dot: do the algorithm once, you get an L.','L shape: hold the L in the back-left (like 9 o\'clock to 12 o\'clock), then do the algorithm. You get a line.','Line: hold it horizontally, left to right, and do the algorithm once more. Cross!'],
+  a:[['Yellow cross','F R U R\' U\' F\'']]},
+ {h:'Match the yellow edges',v:V.front,m:M5,p:'Turn the top layer until at least two edges match their side centres. If two neighbouring edges match, hold them at the back and the right. If two opposite edges match, do the algorithm once from any side to get neighbours.',
+  li:['Repeat until all four edges line up with their centres.'],
+  a:[['Swap edges','R U R\' U R U2 R\' U']]},
+ {h:'Put the yellow corners in place',v:V.front,m:M6,p:'A corner is in the right place when it sits between the three centres it matches, even if it\'s twisted. Find one correct corner and hold it at the front-right.',
+  li:['Do the algorithm: the other three corners cycle around. Repeat until all four are in place.','If no corner is in place, do the algorithm once from anywhere and one will be.'],
+  a:[['Cycle corners','U R U\' L\' U R\' U\' L']]},
+ {h:'Twist the last corners',v:V.front,m:null,p:'Hold the cube so an unsolved yellow corner is at the front-right of the top. Repeat the algorithm until yellow faces up on that corner; it takes 2 or 4 times.',
+  li:['Only turn the top face (U) to bring the next unsolved corner to the front-right. Never rotate the whole cube.','The bottom will look scrambled mid-way. Keep going: it all returns once every corner is twisted. Finish with a U turn to align the top.'],
+  a:[['Twist a corner (shown twice)','R\' D\' R D',2]]},
+];
+const sw=document.getElementById('steps');
+sw.innerHTML=STEPS.map((s,i)=>`<article class="step" id="step-${i+1}"><div class="scene"><div class="cube" id="c${i}"></div></div><div><span class="lab">Step ${i+1}</span><h3>${s.h}</h3><p>${s.p}</p><ul>${s.li.map(l=>`<li>${l}</li>`).join('')}</ul>${s.a.map(([n,alg,r],j)=>`<div class="alg"><span class="nm">${n}</span><span class="seq" id="q${i}-${j}">${parse(alg).map(m=>`<span class="mv">${m}</span>`).join('')}</span><button data-i="${i}" data-j="${j}">Play</button></div>`).join('')}</div></article>`).join('');
+const cubes=STEPS.map((s,i)=>mini(document.getElementById('c'+i),s.v,s.m));
+let busy=false;
+sw.onclick=async e=>{
+  const b=e.target.closest('button');if(!b||busy)return;busy=true;
+  const i=+b.dataset.i,j=+b.dataset.j,[,alg,r=1]=STEPS[i].a[j],c=cubes[i];
+  const ms=parse(alg),full=Array.from({length:r},()=>ms).flat(),chips=[...document.getElementById(`q${i}-${j}`).children];
+  sw.querySelectorAll('.alg button').forEach(x=>x.disabled=true);
+  c.reset();[...full].reverse().forEach(m=>turn(c.st,inv(m)));c.show();
+  await sleep(900);
+  for(let k=0;k<full.length;k++){chips.forEach(x=>x.classList.remove('on'));chips[k%ms.length].classList.add('on');turn(c.st,full[k]);c.show();await sleep(520)}
+  await sleep(400);chips.forEach(x=>x.classList.remove('on'));
+  sw.querySelectorAll('.alg button').forEach(x=>x.disabled=false);busy=false;
+};
+
+/* practice */
+let cur=scramble();
+const showScr=()=>document.getElementById('scram').textContent=cur.join(' ');showScr();
+document.getElementById('newScr').onclick=()=>{cur=scramble();showScr()};
+document.getElementById('loadScr').onclick=()=>{st=solved();hist=[];cur.forEach(m=>turn(st,m));upd();document.getElementById('state').textContent='Scrambled';document.getElementById('cube').scrollIntoView()};
+let times=[];try{times=JSON.parse(localStorage.getItem('rc-times')||'[]')}catch(e){}
+const clock=document.getElementById('clock'),go=document.getElementById('go');
+let t0=0,raf=0;
+const fmt=s=>s>=60?`${Math.floor(s/60)}:${(s%60).toFixed(2).padStart(5,'0')}`:s.toFixed(2);
+function stats(){
+  document.getElementById('sN').textContent=times.length;
+  document.getElementById('sB').textContent=times.length?fmt(Math.min(...times)):'–';
+  let a='–';if(times.length>=5){const l=times.slice(-5).sort((x,y)=>x-y).slice(1,4);a=fmt(l.reduce((x,y)=>x+y)/3)}
+  document.getElementById('sA').textContent=a;
+  document.getElementById('hist').textContent=times.length?'Last: '+times.slice(-5).reverse().map(fmt).join(' · '):'Your times appear here.';
+}
+stats();
+function tick(){clock.textContent=fmt((performance.now()-t0)/1000);raf=requestAnimationFrame(tick)}
+function toggle(){
+  if(raf){cancelAnimationFrame(raf);raf=0;const s=(performance.now()-t0)/1000;clock.textContent=fmt(s);clock.classList.remove('run');go.textContent='Start';
+    times.push(+s.toFixed(2));try{localStorage.setItem('rc-times',JSON.stringify(times))}catch(e){}stats();cur=scramble();showScr()}
+  else{t0=performance.now();clock.classList.add('run');go.textContent='Stop';tick()}
+}
+go.onclick=toggle;
+document.getElementById('clr').onclick=()=>{times=[];try{localStorage.removeItem('rc-times')}catch(e){}stats()};
+
+/* ===== EDIT THESE: your links ===== */
+const SUPPORT={kofi:'',gcash:''};  // e.g. kofi:'https://ko-fi.com/yourname', gcash:'0917 123 4567 (Juan D.)'
+const GEAR=[
+  {tag:'Best first cube',name:'Magnetic budget 3×3',desc:'Something like the MoYu RS3M or QiYi MS. Smooth, magnetic and cheap enough to learn on without worry.',q:'moyu rs3m magnetic 3x3',link:''},
+  {tag:'Step up',name:'Flagship speedcube',desc:'GAN or MoYu flagship 3×3s add adjustable magnets and tension, for when your times drop under a minute.',q:'gan 356 speedcube',link:''},
+  {tag:'Practice',name:'Speedcube timer',desc:'The same kind of stackmat-style timer used at competitions. Great for practising the real start-and-stop.',q:'speedcube timer stackmat',link:''},
+  {tag:'Extra',name:'Cube lube',desc:'A drop of silicone lube makes an old cube feel new. Use it sparingly, a little goes a long way.',q:'cube lube speedcube',link:''},
+];
+/* ================================== */
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+document.getElementById('gearList').innerHTML=GEAR.map((g,i)=>`<div class="item"><div class="sw"><div class="scene"><div class="cube" id="g${i}"></div></div></div><span class="tag">${esc(g.tag)}</span><h3>${esc(g.name)}</h3><p>${esc(g.desc)}</p><a href="${esc(g.link||'https://shopee.ph/search?keyword='+encodeURIComponent(g.q))}" rel="sponsored noopener" target="_blank">See on Shopee</a></div>`).join('');
+GEAR.forEach((g,i)=>{const c=mini(document.getElementById('g'+i),`rotateX(-28deg) rotateY(${-35+i*25}deg)`);scramble(i*3).forEach(m=>turn(c.st,m));c.show()});
+const sb=[];
+if(SUPPORT.kofi)sb.push(`<a href="${esc(SUPPORT.kofi)}" target="_blank" rel="noopener">Buy me a coffee</a>`);
+if(SUPPORT.gcash)sb.push(`<span>GCash: <b>${esc(SUPPORT.gcash)}</b></span>`);
+if(sb.length){document.getElementById('sbtn').innerHTML=sb.join('');document.getElementById('support').hidden=false}
+
+/* events, from WCA, checked 2026-12-14 */
+const EV=[
+ ['Bacoor OLL-Stars Cup 2026','Bacoor, Cavite','2026-12-19','','Luzon','BacoorOLLStarsCup2026'],
+ ['Cavite Speedcubing Open XV 2026','Tagaytay, Cavite','2026-12-20','','Luzon','CaviteSpeedcubingOpenXV2026'],
+ ['Gapan Christmas Open 2026','Gapan, Nueva Ecija','2026-12-20','','Luzon','GapanChristmasOpen2026'],
+ ['Just Cube and Go Pangasinan 2026','Dagupan, Pangasinan','2026-12-27','','Luzon','JustCubeandGoPangasinan2026'],
+ ['La Carlota Speedcubing Open 2026','La Carlota, Negros Occidental','2026-12-27','','Visayas','LaCarlotaSpeedcubingOpen2026'],
+ ['10 Years of Cubing in Negros 2026','Bacolod, Negros Occidental','2026-12-28','','Visayas','10YearsinNegros2026'],
+ ['Sikat ng Taon Speedcubing Blitz II 2027','Makati, Metro Manila','2027-01-02','','Metro Manila','SikatngTaonBlitzII2027'],
+ ["Big N' Blind in The Turf 2027",'Bacolod, Negros Occidental','2027-01-03','','Visayas','BigNBlindinTheTurf2027'],
+ ['Cebu Blind Sided 2027','Mandaue, Cebu','2027-01-09','','Visayas','CebuBlindSided2027'],
+ ['Quezon City FTO Try Out 2027','Quezon City, Metro Manila','2027-01-09','','Metro Manila','QuezonCityFTOTryOut2027'],
+ ['Metro Manila Championship 2027','Las Piñas, Metro Manila','2027-01-22','2027-01-24','Metro Manila','MetroManilaChampionship2027'],
+ ['MCPI-Panabo City Open 2027','Panabo, Davao del Norte','2027-01-23','','Mindanao','MCPIPanaboCityOpen2027'],
+ ['Cabalen Hearts and Cubes 2027','San Fernando, Pampanga','2027-02-13','','Luzon','CabalenHeartsandCubes2027'],
+ ['Pinoy Big Cubes Open 2027','Makati, Metro Manila','2027-02-20','','Metro Manila','PinoyBigCubesOpen2027'],
+];
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const pd=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const today=new Date();today.setHours(0,0,0,0);
+const up=EV.filter(e=>pd(e[3]||e[2])>=today);
+const REG=['All','Metro Manila','Luzon','Visayas','Mindanao'].filter(r=>r=='All'||up.some(e=>e[4]==r));
+let reg='All';
+const regEl=document.getElementById('regions'),el=document.getElementById('elist');
+function drawEv(){
+  regEl.innerHTML=REG.map(r=>`<button aria-pressed="${r==reg}" data-r="${r}">${r}</button>`).join('');
+  const l=up.filter(e=>reg=='All'||e[4]==reg);
+  el.innerHTML=l.length?l.map(([n,c,s,e,,id])=>{const d=pd(s),days=Math.round((d-today)/864e5);
+    return `<a class="ev" href="https://www.worldcubeassociation.org/competitions/${id}" target="_blank" rel="noopener"><div class="d"><span>${MON[d.getMonth()]}</span><b>${d.getDate()}${e?'–'+pd(e).getDate():''}</b></div><div><h3>${esc(n)}</h3><p>${esc(c)}</p>${days<=7?`<span class="soon">${days<=0?'Happening now':days==1?'Tomorrow':'In '+days+' days'}</span>`:''}</div></a>`}).join('')
+   :'<p>No upcoming events listed here yet. Check the WCA site for new ones.</p>';
+}
+regEl.onclick=e=>{const b=e.target.closest('button');if(b){reg=b.dataset.r;drawEv()}};
+drawEv();
+}
+</script>
+</body>
+</html>
